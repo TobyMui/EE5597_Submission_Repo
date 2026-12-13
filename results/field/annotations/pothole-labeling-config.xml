@@ -1,0 +1,6 @@
+<View>
+  <Image name="image" value="$image" zoom="true"/>
+  <RectangleLabels name="pothole_boxes" toName="image">
+    <Label value="pothole" background="#2E7D32"/>
+  </RectangleLabels>
+</View>

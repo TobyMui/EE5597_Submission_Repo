@@ -1,0 +1,10 @@
+training_px,input_px,image,reference_boxes,predicted_boxes,matched,unmatched_predictions,missed_reference_boxes,reference_pothole_matched,reference_pothole_confidence,reference_pothole_iou,source_summary,annotations
+320,320,40ft (5).jpg,6,5,1,4,5,False,,,runs/measured_distance_predictions/20261212T032505043429Z/summary.csv,outputs/label-studio/40ft-replacement-reference.json
+320,640,40ft (5).jpg,6,3,3,0,3,False,,,runs/measured_distance_predictions/20261212T032505043429Z/summary.csv,outputs/label-studio/40ft-replacement-reference.json
+320,960,40ft (5).jpg,6,5,3,2,3,False,,,runs/measured_distance_predictions/20261212T032505043429Z/summary.csv,outputs/label-studio/40ft-replacement-reference.json
+640,320,40ft (5).jpg,6,3,0,3,6,False,,,runs/measured_distance_predictions/20261212T032508513666Z/summary.csv,outputs/label-studio/40ft-replacement-reference.json
+640,640,40ft (5).jpg,6,6,3,3,3,False,,,runs/measured_distance_predictions/20261212T032508513666Z/summary.csv,outputs/label-studio/40ft-replacement-reference.json
+640,960,40ft (5).jpg,6,5,5,0,1,True,0.1960178017616272,0.51549718192089,runs/measured_distance_predictions/20261212T032508513666Z/summary.csv,outputs/label-studio/40ft-replacement-reference.json
+960,320,40ft (5).jpg,6,0,0,0,6,False,,,runs/measured_distance_predictions/20261212T032511851702Z/summary.csv,outputs/label-studio/40ft-replacement-reference.json
+960,640,40ft (5).jpg,6,8,3,5,3,False,,,runs/measured_distance_predictions/20261212T032511851702Z/summary.csv,outputs/label-studio/40ft-replacement-reference.json
+960,960,40ft (5).jpg,6,6,3,3,3,True,0.4018198847770691,0.6460574532064114,runs/measured_distance_predictions/20261212T032511851702Z/summary.csv,outputs/label-studio/40ft-replacement-reference.json

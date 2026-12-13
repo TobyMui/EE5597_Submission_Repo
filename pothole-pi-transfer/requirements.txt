@@ -1,0 +1,4 @@
+# Install in a venv that can see the OS Hailo and camera packages.
+ultralytics==8.4.162
+# The original experiment did not record an aiohttp version.
+aiohttp

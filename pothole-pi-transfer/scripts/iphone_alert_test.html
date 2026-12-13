@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPhone WebSocket alert test</title>
+<style>
+  body { font: 18px system-ui, sans-serif; max-width: 700px; margin: 1.5rem auto; padding: 0 1rem; }
+  button { font: inherit; padding: .7rem 1rem; margin: .3rem .2rem .3rem 0; }
+  #status { font-weight: bold; }
+  #flash { padding: 1.2rem; background: #ddd; border-radius: .5rem; }
+  #flash.alert { background: #e42; color: white; }
+  table { border-collapse: collapse; width: 100%; font-size: .8rem; }
+  th, td { border: 1px solid #aaa; padding: .3rem; text-align: left; }
+  .scroll { overflow-x: auto; }
+</style>
+<h1>iPhone alert test</h1>
+<p>Clock sync: <span id="sync">Waiting for connection</span></p>
+<p id="detector" hidden></p>
+<p>Connection: <span id="status">Connecting</span> · Audio: <span id="audio">Off</span> · Page: <span id="visibility">Visible</span></p>
+<p id="flash">Waiting for an alert</p>
+<label for="mode">Alert sound:</label>
+<select id="mode"><option value="beep">Beep</option><option value="speech">Say “Pothole detected”</option></select>
+<button id="arm">Enable sound and test</button>
+<button id="trigger">Send WebSocket alert</button>
+<button id="run" disabled>Start timed run</button>
+<button id="export">Export CSV</button>
+<button id="clear">Clear results</button>
+<p>Received: <span id="received">0</span>. Compare this with “Alert id” lines in the Pi terminal. An audio status of “started” means the browser accepted playback; confirm by listening.</p>
+<p>Estimated one-way delay measures Pi alert send to the iPhone's WebSocket handler. Clock sync runs over this connection and assumes similar travel times in both directions. Round trip is measured on the Pi. Raw clock difference is not latency and may be negative.</p>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Received at</th><th>Page</th><th>Audio</th><th>Raw clock difference (ms)</th><th>Round trip (ms)</th><th>Estimated one-way (ms)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<script>
+const $ = id => document.getElementById(id);
+let socket, audioContext, armed = false;
+let rows = JSON.parse(localStorage.getItem('alertTestRows') || '[]');
+let reconnectTimer;
+let syncTimer, syncSequence = 0, syncSamples = [], piMinusPhoneMs = null;
+const syncSentAt = new Map();
+const SYNC_PROBES = 12;
+
+function showRow(row) {
+  const tr = document.createElement('tr');
+  for (let i = 0; i < 7; i++) {
+    const td = document.createElement('td');
+    td.textContent = row[i] ?? '';
+    tr.append(td);
+  }
+  $('rows').prepend(tr);
+}
+function refreshRows() {
+  $('rows').replaceChildren();
+  for (const row of rows) showRow(row);
+}
+function sendSyncProbe() {
+  if (socket.readyState !== WebSocket.OPEN) return;
+  const id = ++syncSequence;
+  const phoneSendMs = Date.now();
+  syncSentAt.set(id, phoneSendMs);
+  socket.send(JSON.stringify({type: 'sync', id}));
+}
+function startClockSync() {
+  clearInterval(syncTimer);
+  syncSentAt.clear();
+  syncSamples = [];
+  piMinusPhoneMs = null;
+  $('run').disabled = true;
+  $('sync').textContent = `0/${SYNC_PROBES} replies`;
+  let sent = 0;
+  sendSyncProbe();
+  sent++;
+  syncTimer = setInterval(() => {
+    sendSyncProbe();
+    if (++sent >= SYNC_PROBES) clearInterval(syncTimer);
+  }, 200);
+}
+function acceptSyncReply(data, phoneReceiveMs) {
+  const phoneSendMs = syncSentAt.get(data.id);
+  if (phoneSendMs == null) return;
+  syncSentAt.delete(data.id);
+  const piHandlingMs = data.pi_send_ms - data.pi_recv_ms;
+  const networkRttMs = phoneReceiveMs - phoneSendMs - piHandlingMs;
+  if (networkRttMs < 0) return;
+  const offsetMs = ((data.pi_recv_ms - phoneSendMs) +
+                    (data.pi_send_ms - phoneReceiveMs)) / 2;
+  syncSamples.push({networkRttMs, offsetMs});
+  const best = [...syncSamples].sort((a, b) => a.networkRttMs - b.networkRttMs).slice(0, 5);
+  const offsets = best.map(sample => sample.offsetMs).sort((a, b) => a - b);
+  piMinusPhoneMs = offsets[Math.floor(offsets.length / 2)];
+  $('run').disabled = syncSamples.length < 5;
+  $('sync').textContent = syncSamples.length >= 5
+    ? `Ready (${syncSamples.length}/${SYNC_PROBES} replies; best round trip ${best[0].networkRttMs.toFixed(1)} ms)`
+    : `${syncSamples.length}/${SYNC_PROBES} replies`;
+}
+for (const row of rows) showRow(row);
+$('received').textContent = rows.length;
+
+function playAlert() {
+  if (!armed) return 'not armed';
+  if ($('mode').value === 'speech') {
+    if (!('speechSynthesis' in window)) return 'speech unavailable';
+    try {
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance('Pothole');
+      utterance.lang = 'en-US';
+      utterance.rate = 1.1;
+      utterance.onerror = () => { $('audio').textContent = 'Speech error'; };
+      speechSynthesis.speak(utterance);
+      return 'speech requested';
+    } catch (error) { return 'speech error: ' + error.name; }
+  }
+  if (!audioContext) return 'beep unavailable';
+  if (audioContext.state !== 'running') return 'blocked: ' + audioContext.state;
+  try {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = 'square';
+    oscillator.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.12, audioContext.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.22);
+    oscillator.connect(gain).connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.23);
+    return 'started';
+  } catch (error) { return 'error: ' + error.name; }
+}
+
+let detectorTimer;
+function connect() {
+  $('status').textContent = 'Connecting';
+  socket = new WebSocket(`ws://${location.host}/ws`);
+  socket.onopen = () => { $('status').textContent = 'Connected'; startClockSync(); };
+  socket.onclose = () => {
+    clearInterval(detectorTimer);
+    $('detector').textContent = 'Detector status unavailable while disconnected';
+    clearInterval(syncTimer);
+    piMinusPhoneMs = null;
+    $('run').disabled = true;
+    $('sync').textContent = 'Waiting for connection';
+    $('status').textContent = 'Disconnected';
+    reconnectTimer = setTimeout(connect, 2000);
+  };
+  socket.onerror = () => { $('status').textContent = 'Connection error'; };
+  socket.onmessage = event => {
+    const phoneReceiveMs = Date.now();
+    const data = JSON.parse(event.data);
+    if (data.type === 'detector_available') {
+      const poll = () => {
+        if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({type: 'detector_status'}));
+      };
+      poll();
+      detectorTimer = setInterval(poll, 1000);
+      return;
+    }
+    if (data.type === 'detector_status') {
+      const age = data.age_s == null ? '' : ' | Last successful prediction ' + data.age_s.toFixed(1) + ' s ago';
+      $('detector').hidden = false;
+      $('detector').textContent = 'Detector: ' + data.message + age;
+      return;
+    }
+    if (data.type === 'sync_reply') {
+      acceptSyncReply(data, phoneReceiveMs);
+      return;
+    }
+    if (data.type === 'rtt') {
+      const row = [...rows].reverse().find(row => row[0] === data.id && row[5] == null);
+      if (row) {
+        row[5] = data.round_trip_ms;
+        localStorage.setItem('alertTestRows', JSON.stringify(rows));
+        refreshRows();
+      }
+      return;
+    }
+    if (data.type !== 'alert') return;
+    const time = new Date(phoneReceiveMs);
+    const visibility = document.visibilityState;
+    if (socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({type: 'receipt', id: data.id, visibility}));
+    }
+    const audio = playAlert();
+    const delay = phoneReceiveMs - data.sent_ms;
+    const oneWayMs = piMinusPhoneMs == null ? null
+      : Math.round((phoneReceiveMs + piMinusPhoneMs - data.sent_ms) * 100) / 100;
+    $('flash').textContent = `Alert ${data.id} received`;
+    $('flash').classList.add('alert');
+    setTimeout(() => $('flash').classList.remove('alert'), 700);
+    rows.push([data.id, time.toISOString(), visibility, audio,
+               Math.round(delay * 100) / 100, null, oneWayMs]);
+    localStorage.setItem('alertTestRows', JSON.stringify(rows));
+    $('received').textContent = rows.length;
+    showRow(rows.at(-1));
+  };
+}
+
+$('arm').onclick = async () => {
+  try {
+    if ($('mode').value === 'beep') {
+      audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+      await audioContext.resume();
+      armed = true;
+      $('audio').textContent = audioContext.state;
+    } else {
+      if (!('speechSynthesis' in window)) throw new Error('Speech unavailable');
+      armed = true;
+      $('audio').textContent = 'Speech enabled';
+    }
+    playAlert();
+  } catch (error) { $('audio').textContent = 'Error: ' + error.name; }
+};
+$('mode').onchange = () => {
+  armed = false;
+  $('audio').textContent = 'Tap Enable sound and test';
+};
+$('trigger').onclick = async () => {
+  try { await fetch('/trigger', {method: 'POST'}); }
+  catch (error) { $('status').textContent = 'Trigger failed'; }
+};
+$('run').onclick = async () => {
+  try {
+    const response = await fetch('/run', {method: 'POST'});
+    if (!response.ok) $('status').textContent = 'Run already active or request failed';
+  } catch (error) { $('status').textContent = 'Run request failed'; }
+};
+$('export').onclick = () => {
+  const csv = [['id','received_at','page_visibility','audio_status','raw_clock_difference_ms',
+                'round_trip_ms','estimated_one_way_ms'], ...rows]
+    .map(row => row.map(value => `"${String(value ?? '').replaceAll('"','""')}"`).join(',')).join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+  link.download = 'iphone-alert-test.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+$('clear').onclick = () => {
+  rows = [];
+  localStorage.removeItem('alertTestRows');
+  $('rows').replaceChildren();
+  $('received').textContent = '0';
+};
+document.addEventListener('visibilitychange', () => {
+  $('visibility').textContent = document.visibilityState;
+  $('audio').textContent = $('mode').value === 'beep' ? (audioContext?.state || 'Off') : (armed ? 'Speech enabled' : 'Off');
+});
+window.addEventListener('pageshow', () => {
+  $('audio').textContent = $('mode').value === 'beep' ? (audioContext?.state || 'Off') : (armed ? 'Speech enabled' : 'Off');
+});
+connect();
+</script>
+</html>

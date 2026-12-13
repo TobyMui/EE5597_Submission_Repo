@@ -1,0 +1,23 @@
+{
+  "purpose": "Match the training split used for the original 960-pixel baseline",
+  "source": "datasets\\pothole_roboflow",
+  "revision_source": "datasets\\pothole_roboflow_revision",
+  "restored_pairs": [
+    "train/images/img-339_jpg.rf.774e42a110ef70cd2e176956b9a25254.jpg",
+    "train/images/img-367_jpg.rf.299c5300a46524bfd3b2ae5e2a7398e8.jpg"
+  ],
+  "counts": {
+    "train": {
+      "images": 465,
+      "labels": 465
+    },
+    "valid": {
+      "images": 133,
+      "labels": 133
+    },
+    "test": {
+      "images": 67,
+      "labels": 67
+    }
+  }
+}

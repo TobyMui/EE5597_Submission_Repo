@@ -1,0 +1,21 @@
+{
+  "train_data": "C:\\Users\\Toby\\Documents\\EE5597\\datasets\\HRP4K\\data\\data_local.yaml",
+  "train_images": 2273,
+  "train_validation": "C:\\Users\\Toby\\Documents\\EE5597\\datasets\\HRP4K\\data\\images\\valid",
+  "starting_weights": "C:\\Users\\Toby\\Documents\\EE5597\\models\\pretrained\\yolo11n.pt",
+  "best_checkpoint": "C:\\Users\\Toby\\Documents\\EE5597\\runs\\train\\hrp4k_yolo11n_1280_all\\weights\\best.pt",
+  "test_data": "C:\\Users\\Toby\\Documents\\EE5597\\datasets\\pothole_roboflow\\data.yaml",
+  "test_split": "C:\\Users\\Toby\\Documents\\EE5597\\datasets\\pothole_roboflow\\test\\images",
+  "test_images": 67,
+  "image_size": 1280,
+  "configured_epochs": 80,
+  "completed_epochs": 80,
+  "started_utc": "2026-10-16T00:11:54.955205+00:00",
+  "finished_utc": "2026-10-16T00:56:27.004461+00:00",
+  "roboflow_test": {
+    "precision": 0.225349647521508,
+    "recall": 0.09740259740259741,
+    "map50": 0.058133255777978926,
+    "map50_95": 0.01844258156796739
+  }
+}

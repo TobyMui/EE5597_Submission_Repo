@@ -1,0 +1,28 @@
+description: Ultralytics YOLO11n model trained on datasets\pothole_roboflow\data.yaml
+author: Ultralytics
+date: '2026-10-22T17:33:48.579712-07:00'
+version: 8.4.162
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: detect
+head: Detect
+batch: 1
+imgsz:
+- 960
+- 960
+names:
+  0: pothole
+args:
+  data: /mnt/c/Users/Toby/Documents/EE5597/pothole-pi-transfer/datasets/pothole_roboflow/data.yaml
+  name: hailo8
+  fraction: 1.0
+  conf: 0.001
+  iou: 0.7
+  quantize: 8
+  simplify: true
+channels: 3
+end2end: false
+hailo_arch: hailo8
+nms: true
+semantic_baked: false

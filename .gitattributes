@@ -1,0 +1,10 @@
+# Preserve source and archived-result bytes across platforms.
+* -text
+*.sh text eol=lf
+*.service text eol=lf
+*.pt binary
+*.hef binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.pdf binary

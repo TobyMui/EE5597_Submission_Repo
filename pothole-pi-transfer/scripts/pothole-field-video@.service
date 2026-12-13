@@ -1,0 +1,16 @@
+[Unit]
+Description=Phone-controlled pothole field video recorder for %i
+After=local-fs.target
+
+[Service]
+Type=simple
+User=%i
+SupplementaryGroups=video
+WorkingDirectory=/opt/pothole-field-video
+ExecStart=/opt/pothole-field-video/.venv/bin/python /opt/pothole-field-video/field_video_control.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=75
+
+[Install]
+WantedBy=multi-user.target

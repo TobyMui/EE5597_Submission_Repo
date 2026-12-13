@@ -1,0 +1,101 @@
+[
+  {
+    "training_input_size": 960,
+    "inference_input_size": 960,
+    "export_directory": "models/hailo/pothole_960_conf001_hailo_model",
+    "hef": "models/hailo/pothole_960_conf001_hailo_model/pothole_yolo11n_960.hef",
+    "hef_bytes": 6941986,
+    "hef_sha256": "183f4dce7bff484c9dc34ccedd450f059b02598c31387bfd462ab2a7e5d1862e",
+    "source_checkpoint": "models/pothole_yolo11n_960.pt",
+    "source_checkpoint_sha256": "f334fd099fd6cde01533166622021a81f605c07e5d230e1ed4a02d60c7c5774c",
+    "compiler_optimization_level": 0
+  },
+  {
+    "training_input_size": 960,
+    "inference_input_size": 640,
+    "export_directory": "models/hailo/pothole_640_conf001_hailo_model",
+    "hef": "models/hailo/pothole_640_conf001_hailo_model/pothole_yolo11n_960.hef",
+    "hef_bytes": 7810549,
+    "hef_sha256": "35f77b57be7a9b39453b38de841e312673adbfa042677a6add669619a7158fa6",
+    "source_checkpoint": "models/pothole_yolo11n_960.pt",
+    "source_checkpoint_sha256": "f334fd099fd6cde01533166622021a81f605c07e5d230e1ed4a02d60c7c5774c",
+    "compiler_optimization_level": "default"
+  },
+  {
+    "training_input_size": 960,
+    "inference_input_size": 320,
+    "export_directory": "models/hailo/pothole_320_conf001_hailo_model",
+    "hef": "models/hailo/pothole_320_conf001_hailo_model/pothole_yolo11n_960.hef",
+    "hef_bytes": 7091233,
+    "hef_sha256": "24bfa7df674b2cf3f853bcf96b6cc1e7476ece1d5b84a05de99bdba4e7627c22",
+    "source_checkpoint": "models/pothole_yolo11n_960.pt",
+    "source_checkpoint_sha256": "f334fd099fd6cde01533166622021a81f605c07e5d230e1ed4a02d60c7c5774c",
+    "compiler_optimization_level": "default"
+  },
+  {
+    "training_input_size": 640,
+    "inference_input_size": 960,
+    "export_directory": "models/hailo/pothole_train640_infer960_conf001_hailo_model",
+    "hef": "models/hailo/pothole_train640_infer960_conf001_hailo_model/pothole_yolo11n_640_batch11.hef",
+    "hef_bytes": 7008550,
+    "hef_sha256": "e57e28667a4fc2972f610a5df06995148263c5fe0f17a731c78c56032cd10050",
+    "source_checkpoint": "models/pothole_yolo11n_640_batch11.pt",
+    "source_checkpoint_sha256": "c1d5b7631285b2d1f4accf2ffbf9ffd98ab0e59ef38c1dc59a3fabbd02cf3821",
+    "compiler_optimization_level": 0
+  },
+  {
+    "training_input_size": 640,
+    "inference_input_size": 640,
+    "export_directory": "models/hailo/pothole_train640_infer640_conf001_hailo_model",
+    "hef": "models/hailo/pothole_train640_infer640_conf001_hailo_model/pothole_yolo11n_640_batch11.hef",
+    "hef_bytes": 7697423,
+    "hef_sha256": "ee09db6d9109206f4ee97ca6847e4ca0f60de898a7bd0ff6714253825ebec2ca",
+    "source_checkpoint": "models/pothole_yolo11n_640_batch11.pt",
+    "source_checkpoint_sha256": "c1d5b7631285b2d1f4accf2ffbf9ffd98ab0e59ef38c1dc59a3fabbd02cf3821",
+    "compiler_optimization_level": "default"
+  },
+  {
+    "training_input_size": 640,
+    "inference_input_size": 320,
+    "export_directory": "models/hailo/pothole_train640_infer320_conf001_hailo_model",
+    "hef": "models/hailo/pothole_train640_infer320_conf001_hailo_model/pothole_yolo11n_640_batch11.hef",
+    "hef_bytes": 7242837,
+    "hef_sha256": "f72cc8dfd5084c8abf726e615f70480090943fe821ab20d2f99d0b4c52ca8ad6",
+    "source_checkpoint": "models/pothole_yolo11n_640_batch11.pt",
+    "source_checkpoint_sha256": "c1d5b7631285b2d1f4accf2ffbf9ffd98ab0e59ef38c1dc59a3fabbd02cf3821",
+    "compiler_optimization_level": "default"
+  },
+  {
+    "training_input_size": 320,
+    "inference_input_size": 960,
+    "export_directory": "models/hailo/pothole_train320_infer960_conf001_hailo_model",
+    "hef": "models/hailo/pothole_train320_infer960_conf001_hailo_model/pothole_yolo11n_320_batch11.hef",
+    "hef_bytes": 6968923,
+    "hef_sha256": "830dc0d1da072cfaf4417f4a0274443c1e6e52f84be02ab768cb51343c8a0ae1",
+    "source_checkpoint": "models/pothole_yolo11n_320_batch11.pt",
+    "source_checkpoint_sha256": "3dad42915627f0545facb209fe68b49d4ec029e8d9601e323310c35d3f64e708",
+    "compiler_optimization_level": 0
+  },
+  {
+    "training_input_size": 320,
+    "inference_input_size": 640,
+    "export_directory": "models/hailo/pothole_train320_infer640_conf001_hailo_model",
+    "hef": "models/hailo/pothole_train320_infer640_conf001_hailo_model/pothole_yolo11n_320_batch11.hef",
+    "hef_bytes": 7881963,
+    "hef_sha256": "6f5431fac6f08b05a16e07467fc4f3621de08b8ff39e91d2bfcab42f6f672e1c",
+    "source_checkpoint": "models/pothole_yolo11n_320_batch11.pt",
+    "source_checkpoint_sha256": "3dad42915627f0545facb209fe68b49d4ec029e8d9601e323310c35d3f64e708",
+    "compiler_optimization_level": "default"
+  },
+  {
+    "training_input_size": 320,
+    "inference_input_size": 320,
+    "export_directory": "models/hailo/pothole_train320_infer320_conf001_hailo_model",
+    "hef": "models/hailo/pothole_train320_infer320_conf001_hailo_model/pothole_yolo11n_320_batch11.hef",
+    "hef_bytes": 7169883,
+    "hef_sha256": "553892e8c4fc0df90832c3515da4f7c95aeade287a0163677e017bd86ae23979",
+    "source_checkpoint": "models/pothole_yolo11n_320_batch11.pt",
+    "source_checkpoint_sha256": "3dad42915627f0545facb209fe68b49d4ec029e8d9601e323310c35d3f64e708",
+    "compiler_optimization_level": "default"
+  }
+]

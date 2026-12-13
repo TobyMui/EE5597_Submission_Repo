@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field photo capture</title>
+<style>
+  body { font: 19px system-ui, sans-serif; max-width: 600px; margin: 1.5rem auto; padding: 0 1rem; }
+  button { font: inherit; padding: .8rem 1.2rem; }
+  #preview { display: block; width: 100%; height: auto; margin-bottom: 1rem; background: #eee; }
+  #preview[hidden] { display: none; }
+  #error { color: #b20; }
+  #last { overflow-wrap: anywhere; }
+</style>
+<h1>Field photo capture</h1>
+<p id="connection" role="status">Connecting…</p>
+<p id="previewState">Waiting for a camera frame…</p>
+<img id="preview" alt="Live camera preview" hidden>
+<button id="capture" disabled>Take photo</button>
+<p>Photos saved this session: <span id="count">0</span></p>
+<p>Last saved: <span id="last" aria-live="polite">—</span></p>
+<p id="error" role="alert"></p>
+<script>
+const $ = id => document.getElementById(id);
+let socket;
+let frameUrl;
+let cameraError;
+let pending = false;
+
+function updateButton() {
+  $('capture').disabled = !frameUrl || pending || socket?.readyState !== WebSocket.OPEN;
+  $('capture').textContent = pending ? 'Saving…' : 'Take photo';
+}
+
+function clearPreview(message) {
+  $('preview').hidden = true;
+  $('previewState').textContent = message;
+  if (frameUrl) URL.revokeObjectURL(frameUrl);
+  frameUrl = null;
+  updateButton();
+}
+
+async function refreshPreview() {
+  const activeSocket = socket;
+  if (activeSocket?.readyState === WebSocket.OPEN && !cameraError && !document.hidden) {
+    try {
+      const response = await fetch('/preview.jpg', {cache: 'no-store'});
+      if (!response.ok) throw new Error();
+      const frame = await response.blob();
+      if (socket === activeSocket && socket.readyState === WebSocket.OPEN && !cameraError) {
+        const previous = frameUrl;
+        frameUrl = URL.createObjectURL(frame);
+        $('preview').src = frameUrl;
+        $('preview').hidden = false;
+        $('previewState').textContent = '';
+        updateButton();
+        if (previous) URL.revokeObjectURL(previous);
+      }
+    } catch {
+      if (socket === activeSocket && socket.readyState === WebSocket.OPEN && !cameraError) {
+        clearPreview('Waiting for a camera frame…');
+      }
+    }
+  }
+  setTimeout(refreshPreview, 500);
+}
+
+function connect() {
+  const endpoint = new URL('/ws', location.href);
+  endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  socket = new WebSocket(endpoint);
+  socket.onopen = () => {
+    cameraError = null;
+    $('error').textContent = '';
+    $('connection').textContent = 'Connected';
+    $('previewState').textContent = 'Waiting for a camera frame…';
+  };
+  socket.onclose = () => {
+    pending = false;
+    $('connection').textContent = 'Disconnected. Reconnecting…';
+    clearPreview('');
+    setTimeout(connect, 2000);
+  };
+  socket.onmessage = event => {
+    const message = JSON.parse(event.data);
+    if (message.type === 'status') {
+      $('count').textContent = message.photo_count;
+      $('last').textContent = message.last_photo || '—';
+      cameraError = message.camera_error;
+      if (cameraError) {
+        clearPreview('Camera unavailable.');
+        $('error').textContent = cameraError;
+      }
+    } else if (message.type === 'capture_result') {
+      pending = false;
+      $('error').textContent = message.error || cameraError || '';
+      updateButton();
+    }
+  };
+}
+
+$('capture').onclick = () => {
+  if (socket.readyState !== WebSocket.OPEN) return;
+  socket.send(JSON.stringify({type: 'capture'}));
+  pending = true;
+  $('error').textContent = '';
+  updateButton();
+};
+
+connect();
+refreshPreview();
+</script>
+</html>

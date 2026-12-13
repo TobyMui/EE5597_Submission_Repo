@@ -1,0 +1,11 @@
+{
+  "weights": "C:\\Users\\Toby\\Documents\\EE5597\\runs\\detect\\runs\\detect\\pothole_roboflow_test\\weights\\best.pt",
+  "test_data": "C:\\Users\\Toby\\Documents\\EE5597\\datasets\\pothole_roboflow\\data.yaml",
+  "split": "test",
+  "image_size": 1280,
+  "test_images": 67,
+  "precision": 0.8157843704857716,
+  "recall": 0.6363636363636364,
+  "map50": 0.7695708744915828,
+  "map50_95": 0.477039009687385
+}

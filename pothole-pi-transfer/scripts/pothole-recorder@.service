@@ -1,0 +1,16 @@
+[Unit]
+Description=Headless pothole test video recorder for %i
+After=local-fs.target
+
+[Service]
+Type=simple
+User=%i
+SupplementaryGroups=video
+EnvironmentFile=-/etc/default/pothole-recorder
+ExecStart=/usr/local/bin/pothole-record
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

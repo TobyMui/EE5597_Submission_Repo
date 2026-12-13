@@ -1,0 +1,13 @@
+distance_ft,input_px,backend,reference_boxes,matched,unmatched_predictions,missed_reference_boxes
+20,320,workstation,6,2,0,4
+20,640,workstation,6,1,5,5
+20,960,workstation,6,2,3,4
+40,320,workstation,6,0,0,6
+40,640,workstation,6,3,3,3
+40,960,workstation,6,1,6,5
+20,320,pi,6,2,0,4
+20,640,pi,6,1,4,5
+20,960,pi,6,2,3,4
+40,320,pi,6,0,0,6
+40,640,pi,6,4,2,2
+40,960,pi,6,2,6,4

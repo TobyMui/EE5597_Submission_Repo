@@ -1,0 +1,42 @@
+{
+  "source_csv": "iphone-alert-test.csv",
+  "source_sha256": "482f244d7fb36ac3a777580288593ae4d5a33fb614139b5847f5ff72e5bcd807",
+  "total_data_records": 121,
+  "excluded_records": {
+    "data_record_range_1_based": [
+      1,
+      21
+    ],
+    "count": 21,
+    "reason": "Earlier records with audio_status not armed; separate from the timed run."
+  },
+  "included_records": {
+    "data_record_range_1_based": [
+      22,
+      121
+    ],
+    "csv_line_range_1_based_including_header": [
+      23,
+      122
+    ],
+    "count": 100,
+    "ids": "1 through 100, contiguous and unique",
+    "missing_ids": [],
+    "duplicate_ids": [],
+    "page_visibility": "visible for all 100 records",
+    "audio_status": "started for all 100 records",
+    "first_received_at_utc": "2026-12-11T05:46:41.036Z",
+    "last_received_at_utc": "2026-12-11T05:47:30.655Z"
+  },
+  "metric": "estimated_one_way_ms",
+  "percentile_method": "Linear interpolation at zero-based sorted index (n - 1) * 0.95.",
+  "median_ms": 10.045,
+  "p95_ms": 20.3615,
+  "max_ms": 32.27,
+  "report_values_ms": {
+    "median": "10.05",
+    "p95": "20.36",
+    "maximum": "32.27"
+  },
+  "interpretation": "Estimated Pi-send to browser-handler delay. Browser audio status started does not establish acoustic output timing or rider audibility."
+}

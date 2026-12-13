@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field video recorder</title>
+<style>
+  body { font: 19px system-ui, sans-serif; max-width: 600px; margin: 1.5rem auto; padding: 0 1rem; }
+  button { font: inherit; padding: .8rem 1.2rem; margin: .3rem .4rem .3rem 0; }
+  #preview { width: 100%; height: auto; }
+  #phase { font-weight: bold; }
+  .error { color: #b20; }
+</style>
+<h1>Field video recorder</h1>
+<p>Connection: <span id="connection">Connecting</span></p>
+<p>Recording: <span id="phase">Unknown</span></p>
+<button id="start" disabled>Start recording</button>
+<button id="pause" disabled>Pause after current clip</button>
+<p id="previewState">Preview starts when recording begins.</p>
+<img id="preview" alt="Live camera preview" hidden>
+<p>Current clip: <span id="current">—</span></p>
+<p>Completed clips this session: <span id="count">0</span></p>
+<p>Last completed clip: <span id="last">—</span></p>
+<p id="error" class="error"></p>
+<p>Pausing finishes the current clip, which can take up to the configured clip length. If the phone disconnects, recording continues in its current state.</p>
+<script>
+const $ = id => document.getElementById(id);
+let socket;
+let capturing = false;
+let frameUrl;
+function clearPreview(message) {
+  $('preview').hidden = true;
+  $('previewState').textContent = message;
+  if (frameUrl) URL.revokeObjectURL(frameUrl);
+  frameUrl = null;
+}
+async function refreshPreview() {
+  if (capturing && !document.hidden) {
+    try {
+      const response = await fetch('/preview.jpg', {cache: 'no-store'});
+      if (!response.ok) throw new Error();
+      const frame = await response.blob();
+      if (capturing) {
+        const previous = frameUrl;
+        frameUrl = URL.createObjectURL(frame);
+        $('preview').src = frameUrl;
+        $('preview').hidden = false;
+        $('previewState').textContent = '';
+        if (previous) URL.revokeObjectURL(previous);
+      }
+    } catch {
+      if (capturing) clearPreview('Waiting for a camera frame…');
+    }
+  }
+  setTimeout(refreshPreview, 500);
+}
+refreshPreview();
+function connect() {
+  $('connection').textContent = 'Connecting';
+  socket = new WebSocket(`ws://${location.host}/ws`);
+  socket.onopen = () => { $('connection').textContent = 'Connected'; };
+  socket.onclose = () => {
+    capturing = false;
+    clearPreview('Preview disconnected');
+    $('connection').textContent = 'Disconnected — reconnecting';
+    $('start').disabled = true;
+    $('pause').disabled = true;
+    setTimeout(connect, 2000);
+  };
+  socket.onmessage = event => {
+    const state = JSON.parse(event.data);
+    if (state.type !== 'status') return;
+    capturing = Boolean(state.current_clip);
+    if (!capturing) clearPreview('Preview starts when recording begins.');
+    $('phase').textContent = state.phase;
+    $('current').textContent = state.current_clip || '—';
+    $('last').textContent = state.last_clip || '—';
+    $('count').textContent = state.clip_count;
+    $('error').textContent = state.error || '';
+    $('start').disabled = state.desired_recording;
+    $('pause').textContent = state.pause_immediately ? 'Pause' : 'Pause after current clip';
+    $('pause').disabled = !state.desired_recording;
+  };
+}
+$('start').onclick = () => socket.send(JSON.stringify({type: 'start'}));
+$('pause').onclick = () => socket.send(JSON.stringify({type: 'pause'}));
+connect();
+</script>
+</html>

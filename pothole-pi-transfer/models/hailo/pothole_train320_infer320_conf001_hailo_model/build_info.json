@@ -1,0 +1,16 @@
+{
+  "training_input_size": 320,
+  "inference_input_size": 320,
+  "target": "hailo8",
+  "source_checkpoint": "models/pothole_yolo11n_320_batch11.pt",
+  "source_checkpoint_sha256": "3dad42915627f0545facb209fe68b49d4ec029e8d9601e323310c35d3f64e708",
+  "calibration_dataset": "datasets/pothole_roboflow/data.yaml",
+  "calibration_split": "train",
+  "calibration_images": 463,
+  "export_confidence": 0.001,
+  "ultralytics_version": "8.4.162",
+  "hailo_dataflow_compiler_version": "3.34.0",
+  "compiler_optimization_level": "default",
+  "hef_sha256": "553892e8c4fc0df90832c3515da4f7c95aeade287a0163677e017bd86ae23979",
+  "created_utc": "2026-11-05T19:35:01.137504+00:00"
+}
